@@ -81,7 +81,8 @@
       <div class="relative z-10 px-4 py-3 sm:px-6 sm:py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <div class="w-14 h-14 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center">
-            <svg viewBox="0 0 100 100" class="w-full h-full">
+            <img id="agency-logo-img" src="" alt="Logo Instansi" class="hidden w-full h-full object-contain rounded-xl" />
+            <svg id="agency-logo-fallback" viewBox="0 0 100 100" class="w-full h-full">
               <circle cx="50" cy="50" r="46" fill="#0c234b" stroke="#f59e0b" stroke-width="4"/>
               <polygon points="50,20 78,70 22,70" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
               <text x="50" y="61" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800" font-family="sans-serif">POSKO</text>
@@ -249,15 +250,37 @@
       </section>
 
       <section id="tab-branding" class="hidden glass-panel rounded-2xl p-5 max-w-3xl">
-        <form onsubmit="saveBrandingSettings(event)" class="space-y-3">
-          <h3 class="text-base font-bold text-white">Identitas Instansi</h3>
+        <form onsubmit="saveBrandingSettings(event)" class="space-y-4">
+          <h3 class="text-base font-bold text-white">Identitas & Logo Instansi</h3>
+
+          <!-- Kontrol Ganti Logo -->
+          <div class="rounded-xl border border-blue-400/25 bg-[#061229]/80 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div class="w-16 h-16 rounded-xl border border-blue-400/30 bg-[#071530] flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img id="brand-logo-preview" src="" alt="Preview Logo" class="hidden w-full h-full object-contain" />
+              <span id="brand-logo-preview-empty" class="text-[10px] font-mono text-slate-400">DEFAULT</span>
+            </div>
+            <div class="flex-1 w-full space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold cursor-pointer">
+                  <i class="fa-solid fa-upload mr-1"></i> Upload Logo
+                  <input id="brand-logo-file" type="file" accept="image/*" onchange="handleLogoFileChange(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="resetLogoDefault()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold">
+                  Reset Logo Default
+                </button>
+              </div>
+              <input id="brand-logo-url" type="text" oninput="handleLogoUrlInput(this.value)" placeholder="Atau tempel URL / path logo (contoh: ./logo-instansi.png)" class="w-full bg-[#071530] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+              <p class="text-[11px] text-slate-400">Upload otomatis dikompres ke ukuran ringkas agar tersimpan di browser & Supabase.</p>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="brand-parent-org" type="text" required placeholder="Instansi Induk" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
             <input id="brand-org-name" type="text" required placeholder="Nama Unit" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
             <input id="brand-subtitle" type="text" required placeholder="Subjudul Dashboard" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
             <input id="brand-region-label" type="text" required placeholder="Label Wilayah" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
           </div>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-pink-600 text-xs font-bold text-white">Simpan</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-pink-600 text-xs font-bold text-white">Simpan Branding & Logo</button>
         </form>
       </section>
 
@@ -349,10 +372,12 @@
       parentOrg: 'PEMERINTAH DAERAH',
       orgName: 'UNIT PENANGGULANGAN BENCANA',
       subtitle: 'DASHBOARD DATA PENGUNGSI',
-      regionLabel: 'Wilayah Operasional'
+      regionLabel: 'Wilayah Operasional',
+      logoUrl: ''
     };
 
     let branding = { ...DEFAULT_BRANDING };
+    let draftLogoUrl = '';
     let wilayahList = [];
     let poskoList = [];
     let activityLogs = [];
@@ -480,11 +505,74 @@
         .subscribe();
     }
 
+    function setLogoElement(imgEl, fallbackEl, src) {
+      if (!imgEl || !fallbackEl) return;
+      if (src) {
+        imgEl.src = src;
+        imgEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+        fallbackEl.classList.remove('hidden');
+      }
+    }
+
     function applyBranding() {
       setText('header-parent-org', branding.parentOrg);
       setText('header-org-name', branding.orgName);
       setText('header-sub-title', branding.subtitle);
       setText('kpi-wilayah-caption', branding.regionLabel);
+      setLogoElement(
+        document.getElementById('agency-logo-img'),
+        document.getElementById('agency-logo-fallback'),
+        branding.logoUrl || ''
+      );
+    }
+
+    function updateLogoPreview(src) {
+      setLogoElement(
+        document.getElementById('brand-logo-preview'),
+        document.getElementById('brand-logo-preview-empty'),
+        src || ''
+      );
+    }
+
+    function handleLogoUrlInput(val) {
+      draftLogoUrl = val.trim();
+      updateLogoPreview(draftLogoUrl);
+    }
+
+    function resetLogoDefault() {
+      draftLogoUrl = '';
+      document.getElementById('brand-logo-url').value = '';
+      document.getElementById('brand-logo-file').value = '';
+      updateLogoPreview('');
+    }
+
+    function handleLogoFileChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 256;
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/png');
+          draftLogoUrl = dataUrl;
+          document.getElementById('brand-logo-url').value = '(File terupload - siap disimpan)';
+          updateLogoPreview(dataUrl);
+          toast('Logo siap disimpan.', 'info');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function switchView(view) {
@@ -551,6 +639,9 @@
       document.getElementById('brand-org-name').value = branding.orgName;
       document.getElementById('brand-subtitle').value = branding.subtitle;
       document.getElementById('brand-region-label').value = branding.regionLabel;
+      draftLogoUrl = branding.logoUrl || '';
+      document.getElementById('brand-logo-url').value = draftLogoUrl.startsWith('data:') ? '(File terupload)' : draftLogoUrl;
+      updateLogoPreview(draftLogoUrl);
     }
 
     async function saveBrandingSettings(e) {
@@ -559,15 +650,16 @@
         parentOrg: document.getElementById('brand-parent-org').value.trim(),
         orgName: document.getElementById('brand-org-name').value.trim(),
         subtitle: document.getElementById('brand-subtitle').value.trim(),
-        regionLabel: document.getElementById('brand-region-label').value.trim()
+        regionLabel: document.getElementById('brand-region-label').value.trim(),
+        logoUrl: draftLogoUrl
       };
       saveLocal();
       applyBranding();
       if (supabaseClient) {
         try { await supabaseClient.from('app_config').upsert({ id: 1, branding }); } catch (_) {}
       }
-      await addLog('Update branding');
-      toast('Branding tersimpan.', 'success');
+      await addLog('Update branding & logo');
+      toast('Branding & logo tersimpan.', 'success');
     }
 
     function populateWilayahSelect(selected = '') {
