@@ -109,7 +109,7 @@
               <i class="fa-solid fa-triangle-exclamation"></i><span id="header-alert-badge">SIAGA DARURAT BENCANA</span>
             </span>
             <button type="button" id="btn-copy-public-link" onclick="copyPublicLink()" class="px-3 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-400/40 text-xs font-bold"><i class="fa-solid fa-link"></i> Mode Publik</button>
-            <button type="button" id="btn-toggle-admin-view" onclick="openAdminWorkspace()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold"><i class="fa-solid fa-user-shield"></i> Login Admin</button>
+            <button type="button" id="btn-toggle-admin-view" onclick="openAdminWorkspace()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold"><i class="fa-solid fa-user-shield"></i> Masuk / Panel</button>
             <button type="button" id="btn-back-to-dashboard" onclick="switchAppMode('dashboard')" class="hidden px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold"><i class="fa-solid fa-display"></i> Dashboard</button>
           </div>
         </div>
@@ -215,19 +215,29 @@
       </section>
     </main>
 
-    <!-- VIEW B: LOGIN 1 ADMIN -> PILIHAN WILAYAH & WORKSPACE -->
+    <!-- VIEW B: LOGIN 2 TAB + PANEL MULTI-WORKSPACE -->
     <section id="view-admin" class="hidden flex-col gap-4">
 
       <div id="login-screen" class="py-6 flex items-center justify-center">
         <div class="glass-panel w-full max-w-md rounded-2xl border border-amber-400/35 shadow-2xl overflow-hidden">
           <div class="px-6 py-4 bg-[#0b224d] border-b border-blue-400/25 flex items-center justify-between">
             <div>
-              <p class="text-[11px] font-bold uppercase text-amber-400">AUTENTIKASI ADMIN</p>
-              <h2 class="text-lg font-extrabold text-white">Masuk Panel Admin</h2>
+              <p class="text-[11px] font-bold uppercase text-amber-400">AUTENTIKASI MULTI-WORKSPACE</p>
+              <h2 class="text-lg font-extrabold text-white">Masuk Aplikasi Posko</h2>
             </div>
             <button type="button" onclick="switchAppMode('dashboard')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-200">Dashboard</button>
           </div>
 
+          <div class="grid grid-cols-2 gap-1.5 p-3 pb-0">
+            <button type="button" id="login-tab-admin" onclick="switchLoginTab('admin')" class="py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950">
+              <i class="fa-solid fa-user-shield mr-1"></i> Masuk sebagai Admin
+            </button>
+            <button type="button" id="login-tab-petugas" onclick="switchLoginTab('petugas')" class="py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600/50">
+              <i class="fa-solid fa-id-badge mr-1"></i> Masuk sebagai Petugas
+            </button>
+          </div>
+
+          <!-- TAB 1: ADMIN -->
           <form id="form-login-admin" onsubmit="loginAdmin(event)" class="p-6 space-y-4">
             <div>
               <label for="admin-email-input" class="block text-xs font-semibold text-blue-200 mb-1">Email Admin</label>
@@ -238,7 +248,7 @@
               <input type="password" id="admin-password-input" required placeholder="Masukkan password" class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white" />
             </div>
             <p id="admin-login-error" class="hidden text-xs text-rose-400 font-semibold"></p>
-            <button type="submit" id="btn-submit-login" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold disabled:opacity-60">
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
               <i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Admin
             </button>
 
@@ -249,63 +259,79 @@
               </button>
             </div>
           </form>
+
+          <!-- TAB 2: PETUGAS -->
+          <form id="form-login-petugas" onsubmit="loginPetugas(event)" class="hidden p-6 space-y-4">
+            <div>
+              <label for="petugas-username-input" class="block text-xs font-semibold text-blue-200 mb-1">Username Petugas</label>
+              <input type="text" id="petugas-username-input" required placeholder="contoh: petugas_gor" class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="petugas-password-input" class="block text-xs font-semibold text-blue-200 mb-1">Password</label>
+              <input type="password" id="petugas-password-input" required placeholder="Masukkan password" class="w-full bg-[#061229] border border-blue-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="petugas-workspace-code-input" class="block text-xs font-semibold text-slate-300 mb-1">Kode Workspace <span class="text-slate-400">(opsional jika username unik)</span></label>
+              <input type="text" id="petugas-workspace-code-input" placeholder="contoh: POSKO-JYP-01" class="w-full bg-[#061229] border border-blue-400/30 rounded-xl px-3.5 py-2 text-xs text-white font-mono" />
+            </div>
+            <p id="petugas-login-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold">
+              <i class="fa-solid fa-right-to-bracket mr-1"></i> Masuk Petugas
+            </button>
+          </form>
         </div>
       </div>
 
-      <!-- ADMIN WORKSPACE -->
+      <!-- ADMIN / PETUGAS WORKSPACE -->
       <div id="admin-app" class="hidden flex-col gap-4">
         <div class="glass-panel rounded-2xl border border-amber-400/30 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-            <span id="session-role-badge" class="px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-400/40 text-[10px] font-extrabold uppercase text-amber-300">ADMIN</span>
+            <span id="session-role-badge" class="px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-400/40 text-[10px] font-extrabold uppercase text-amber-300">SUPER_ADMIN</span>
             <span>Workspace: <strong id="session-workspace-name" class="text-white">-</strong> <span id="session-workspace-code" class="font-mono text-amber-300"></span></span>
-            <span>•</span>
-            <span>Wilayah Aktif: <strong id="session-active-wilayah" class="text-emerald-300">Semua Wilayah</strong></span>
             <span>•</span>
             <span>Akun: <strong id="admin-active-officer" class="text-white">-</strong></span>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="switchAdminTab('wilayah')" class="px-3 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-xs font-bold text-white"><i class="fa-solid fa-map-location-dot mr-1"></i> Ganti Wilayah</button>
+          <div class="flex items-center gap-2">
             <button type="button" id="btn-add-posko" onclick="openPoskoModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"><i class="fa-solid fa-plus mr-1"></i> Tambah Posko</button>
             <button type="button" onclick="signOutSession()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-900/70 text-xs font-semibold text-slate-200"><i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar</button>
           </div>
         </div>
 
         <nav class="flex flex-wrap items-center gap-2 border-b border-blue-400/20 pb-2.5">
-          <button type="button" id="admin-tab-btn-wilayah" onclick="switchAdminTab('wilayah')" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white"><i class="fa-solid fa-map-location-dot mr-1"></i> Pilihan Wilayah</button>
-          <button type="button" id="admin-tab-btn-posko" onclick="switchAdminTab('posko')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-tent mr-1"></i> Data Posko</button>
-          <button type="button" id="admin-tab-btn-branding" onclick="switchAdminTab('branding')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-palette mr-1"></i> Branding</button>
-          <button type="button" id="admin-tab-btn-backup" onclick="switchAdminTab('backup')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-database mr-1"></i> Backup</button>
+          <button type="button" id="admin-tab-btn-posko" onclick="switchAdminTab('posko')" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white"><i class="fa-solid fa-tent mr-1"></i> Data Posko</button>
+          <button type="button" id="admin-tab-btn-wilayah" data-admin-only onclick="switchAdminTab('wilayah')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-map-location-dot mr-1"></i> Wilayah</button>
+          <button type="button" id="admin-tab-btn-staff" data-admin-only onclick="switchAdminTab('staff')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-users-gear mr-1"></i> Petugas</button>
+          <button type="button" id="admin-tab-btn-branding" data-admin-only onclick="switchAdminTab('branding')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-palette mr-1"></i> Branding</button>
+          <button type="button" id="admin-tab-btn-backup" data-admin-only onclick="switchAdminTab('backup')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-database mr-1"></i> Backup</button>
           <button type="button" id="admin-tab-btn-logs" onclick="switchAdminTab('logs')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Log (<span id="admin-log-count">0</span>)</button>
         </nav>
 
-        <!-- TAB UTAMA SETELAH LOGIN: PILIHAN WILAYAH -->
-        <section id="admin-tab-wilayah" class="glass-panel rounded-2xl p-5 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-blue-400/20 pb-3">
-            <div>
-              <h3 class="text-base font-extrabold text-white">Pilihan & Kelola Wilayah Operasional</h3>
-              <p class="text-xs text-slate-300 mt-0.5">Pilih wilayah untuk memfilter posko & dashboard, atau langsung kelola data posko di wilayah tersebut.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="admin-workspace-select" onchange="switchActiveWorkspace(this.value)" class="bg-[#061229] border border-blue-400/35 text-white text-xs font-bold rounded-lg px-3 py-2"></select>
-              <button type="button" onclick="selectAdminWilayah('ALL')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Semua Wilayah</button>
-            </div>
-          </div>
+        <section id="admin-tab-posko" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
 
-          <div id="wilayah-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-
-          <div class="pt-2 border-t border-blue-400/20 max-w-2xl space-y-3">
-            <h4 class="text-sm font-bold text-white">Tambah Wilayah Baru</h4>
-            <form onsubmit="addWilayah(event)" class="flex gap-2">
-              <input id="new-wilayah-name" type="text" required placeholder="Nama wilayah / distrik / kecamatan" class="flex-1 bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-              <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Tambah</button>
-            </form>
-            <ul id="wilayah-list" class="divide-y divide-blue-400/15 text-xs"></ul>
-          </div>
+        <section id="admin-tab-wilayah" data-admin-only class="hidden glass-panel rounded-2xl p-5 space-y-4 max-w-2xl">
+          <h3 class="text-base font-bold text-white">Kelola Wilayah Workspace</h3>
+          <form onsubmit="addWilayah(event)" class="flex gap-2">
+            <input id="new-wilayah-name" type="text" required placeholder="Nama wilayah / distrik / kecamatan" class="flex-1 bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 text-xs font-bold text-white">Tambah</button>
+          </form>
+          <ul id="wilayah-list" class="divide-y divide-blue-400/15 text-xs"></ul>
         </section>
 
-        <section id="admin-tab-posko" class="hidden grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+        <section id="admin-tab-staff" data-admin-only class="hidden glass-panel rounded-2xl p-5 space-y-4 max-w-3xl">
+          <h3 class="text-base font-bold text-white">Buat Akun Petugas (Masuk Otomatis ke Workspace Ini)</h3>
+          <form onsubmit="createStaffAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input id="staff-username" type="text" required placeholder="username petugas" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+            <input id="staff-password" type="password" required minlength="6" placeholder="password awal" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+            <select id="staff-role" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white">
+              <option value="operator">operator</option>
+              <option value="viewer">viewer</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-xs font-bold text-white">Buat Petugas</button>
+          </form>
+          <div id="staff-list" class="divide-y divide-blue-400/15 text-xs"></div>
+        </section>
 
-        <section id="admin-tab-branding" class="hidden glass-panel rounded-2xl p-5 max-w-3xl">
+        <section id="admin-tab-branding" data-admin-only class="hidden glass-panel rounded-2xl p-5 max-w-3xl">
           <form onsubmit="saveBrandingSettings(event)" class="space-y-3">
             <h3 class="text-base font-bold text-white">Identitas & Branding Workspace</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -318,7 +344,7 @@
           </form>
         </section>
 
-        <section id="admin-tab-backup" class="hidden glass-panel rounded-2xl p-5 max-w-2xl space-y-3">
+        <section id="admin-tab-backup" data-admin-only class="hidden glass-panel rounded-2xl p-5 max-w-2xl space-y-3">
           <h3 class="text-base font-bold text-white">Backup & Ekspor</h3>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-lg bg-blue-600 text-xs font-bold text-white">Ekspor CSV</button>
@@ -336,15 +362,15 @@
 
   <!-- MODAL BUAT WORKSPACE BARU -->
   <div id="workspace-modal" class="fixed inset-0 z-[1100] hidden items-center justify-center bg-slate-950/80 p-4">
-    <form onsubmit="createWorkspaceAdmin(event)" class="glass-panel w-full max-w-md rounded-2xl p-6 space-y-3.5 border border-emerald-400/40">
+    <form onsubmit="createWorkspaceSuperAdmin(event)" class="glass-panel w-full max-w-md rounded-2xl p-6 space-y-3.5 border border-emerald-400/40">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Buat Workspace Baru (Admin)</h3>
+        <h3 class="text-base font-extrabold text-white">Buat Workspace Baru (Super Admin)</h3>
         <button type="button" onclick="closeCreateWorkspaceModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <input id="ws-name" type="text" required placeholder="Nama Workspace / Instansi" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
       <input id="ws-code" type="text" required placeholder="Kode Workspace (misal: POSKO-JYP-01)" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white font-mono" />
-      <input id="ws-admin-email" type="email" required placeholder="Email Admin" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-      <input id="ws-admin-password" type="password" required minlength="6" placeholder="Password Admin (min. 6 karakter)" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+      <input id="ws-admin-email" type="email" required placeholder="Email Super Admin" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
+      <input id="ws-admin-password" type="password" required minlength="6" placeholder="Password Super Admin (min. 6 karakter)" class="w-full bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
       <button type="submit" id="btn-submit-ws" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">Buat Workspace & Masuk</button>
     </form>
   </div>
@@ -359,8 +385,7 @@
       <input type="hidden" id="form-id" />
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input id="form-nama" type="text" required placeholder="Nama Posko" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-        <input id="form-wilayah" type="text" required placeholder="Wilayah" list="wilayah-datalist" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
-        <datalist id="wilayah-datalist"></datalist>
+        <input id="form-wilayah" type="text" required placeholder="Wilayah" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white" />
         <select id="form-status" class="bg-[#061229] border border-blue-400/30 rounded-lg px-3 py-2 text-xs text-white">
           <option value="Aktif">Aktif</option><option value="Siaga">Siaga</option><option value="Ditutup">Ditutup</option>
         </select>
@@ -414,11 +439,12 @@
       : null;
 
     const KEYS = {
-      workspaces: 'posko_ws_v3',
-      posko: 'posko_data_v3',
-      wilayah: 'posko_wilayah_v3',
-      logs: 'posko_logs_v3',
-      session: 'posko_session_v3',
+      workspaces: 'posko_ws_v2',
+      posko: 'posko_data_v2',
+      wilayah: 'posko_wilayah_v2',
+      staff: 'posko_staff_v2',
+      logs: 'posko_logs_v2',
+      session: 'posko_session_v2',
       theme: 'posko_theme_v1'
     };
 
@@ -426,17 +452,15 @@
     let publicWorkspaceId = '';
     let workspaces = [];
     let wilayahList = [];
+    let staffList = [];
     let poskoList = [];
     let activityLogs = [];
     let activeScope = 'ALL';
-    let activeAdminWilayah = 'ALL';
-    let currentAdminTab = 'wilayah';
     let currentPage = 1;
     const rowsPerPage = 5;
     let totalPages = 1;
     let realtimeChannel = null;
     let publicRealtimeChannel = null;
-    let isAuthenticating = false;
 
     const toNum = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
     const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
@@ -507,40 +531,30 @@
       workspaces = JSON.parse(localStorage.getItem(KEYS.workspaces) || '[]');
       poskoList = JSON.parse(localStorage.getItem(KEYS.posko) || '[]');
       wilayahList = JSON.parse(localStorage.getItem(KEYS.wilayah) || '[]');
+      staffList = JSON.parse(localStorage.getItem(KEYS.staff) || '[]');
       activityLogs = JSON.parse(localStorage.getItem(KEYS.logs) || '[]');
       session = JSON.parse(sessionStorage.getItem(KEYS.session) || 'null');
-      if (session?.activeWilayah) activeAdminWilayah = session.activeWilayah;
     }
 
     function saveLocalState() {
       localStorage.setItem(KEYS.workspaces, JSON.stringify(workspaces));
       localStorage.setItem(KEYS.posko, JSON.stringify(poskoList));
       localStorage.setItem(KEYS.wilayah, JSON.stringify(wilayahList));
+      localStorage.setItem(KEYS.staff, JSON.stringify(staffList));
       localStorage.setItem(KEYS.logs, JSON.stringify(activityLogs));
     }
 
-    function persistSession() {
-      if (!session) {
-        sessionStorage.removeItem(KEYS.session);
-        return;
-      }
-      session.activeWilayah = activeAdminWilayah;
-      sessionStorage.setItem(KEYS.session, JSON.stringify(session));
-    }
-
     async function addLog(action) {
-      const entry = { action, actor: session?.actorLabel || 'Admin', time: new Date().toLocaleString('id-ID') };
+      const entry = { action, actor: session?.actorLabel || 'Sistem', time: new Date().toLocaleString('id-ID') };
       activityLogs.unshift(entry);
       if (activityLogs.length > 50) activityLogs.pop();
       saveLocalState();
-      if (supabaseClient && session?.workspaceId) {
-        try {
-          await supabaseClient.from('activity_logs').insert({
-            workspace_id: session.workspaceId,
-            actor: entry.actor,
-            action: entry.action
-          });
-        } catch (_) {}
+      if (supabaseClient && session?.workspaceId && session?.role === 'super_admin') {
+        await supabaseClient.from('activity_logs').insert({
+          workspace_id: session.workspaceId,
+          actor: entry.actor,
+          action: entry.action
+        }).catch(() => {});
       }
     }
 
@@ -644,109 +658,63 @@
         .subscribe();
     }
 
-    async function resolveAdminSessionFromAuth(user) {
-      const email = (user?.email || '').toLowerCase();
-      let wsId = '';
-      let wsCode = '';
-      let wsName = 'Workspace Supabase';
-      let actorLabel = email || 'Admin';
-
-      const { data: member, error: memErr } = await supabaseClient
-        .from('workspace_members')
-        .select('workspace_id, full_name, workspaces(code, name)')
-        .eq('auth_user_id', user.id)
-        .eq('is_active', true)
-        .maybeSingle();
-
-      if (!memErr && member?.workspace_id) {
-        wsId = member.workspace_id;
-        wsCode = member.workspaces?.code || '';
-        wsName = member.workspaces?.name || wsName;
-        actorLabel = member.full_name || actorLabel;
-      } else {
-        const { data: fallbackWs } = await supabaseClient
-          .from('workspaces')
-          .select('id, code, name')
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (fallbackWs?.id) {
-          wsId = fallbackWs.id;
-          wsCode = fallbackWs.code || '';
-          wsName = fallbackWs.name || wsName;
-          try {
-            await supabaseClient
-              .from('workspace_members')
-              .upsert({
-                workspace_id: wsId,
-                auth_user_id: user.id,
-                full_name: actorLabel,
-                role: 'admin',
-                is_active: true
-              }, { onConflict: 'workspace_id,auth_user_id' });
-          } catch (_) {}
-        }
-      }
-
-      if (!wsId) return null;
-
-      return {
-        workspaceId: wsId,
-        workspaceCode: wsCode,
-        workspaceName: wsName,
-        role: 'admin',
-        actorLabel,
-        activeWilayah: activeAdminWilayah
-      };
-    }
-
     async function syncWorkspaceDataFromSupabase() {
       if (!supabaseClient || !session?.workspaceId) return;
       const wsId = session.workspaceId;
 
-      const [wsListRes, wsRes, wilRes, posRes, logRes] = await Promise.allSettled([
-        supabaseClient.from('workspaces').select('id, code, name, branding').order('created_at', { ascending: false }),
+      const [{ data: wsRow }, { data: wilRows }, { data: posRows }, { data: logRows }] = await Promise.all([
         supabaseClient.from('workspaces').select('*').eq('id', wsId).maybeSingle(),
         supabaseClient.from('wilayah').select('*').eq('workspace_id', wsId).order('created_at', { ascending: true }),
         supabaseClient.from('posko').select('*').eq('workspace_id', wsId).order('updated_at', { ascending: false }),
         supabaseClient.from('activity_logs').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(50)
       ]);
 
-      const wsList = wsListRes.status === 'fulfilled' ? wsListRes.value?.data : null;
-      if (Array.isArray(wsList) && wsList.length) {
-        workspaces = wsList.map(w => ({ id: w.id, code: w.code, name: w.name, branding: w.branding || {} }));
-      }
-
-      const wsRow = wsRes.status === 'fulfilled' ? wsRes.value?.data : null;
       if (wsRow) {
         session.workspaceCode = wsRow.code;
         session.workspaceName = wsRow.name;
-        persistSession();
+        sessionStorage.setItem(KEYS.session, JSON.stringify(session));
         const idx = workspaces.findIndex(w => w.id === wsRow.id);
         const mappedWs = { id: wsRow.id, code: wsRow.code, name: wsRow.name, branding: wsRow.branding || {} };
         if (idx >= 0) workspaces[idx] = mappedWs; else workspaces.push(mappedWs);
       }
 
-      const wilRows = wilRes.status === 'fulfilled' ? wilRes.value?.data : null;
       if (Array.isArray(wilRows)) {
         wilayahList = wilayahList.filter(w => w.workspaceId !== wsId).concat(
           wilRows.map(w => ({ id: w.id, workspaceId: w.workspace_id, name: w.name }))
         );
       }
 
-      const posRows = posRes.status === 'fulfilled' ? posRes.value?.data : null;
       if (Array.isArray(posRows)) {
         poskoList = poskoList.filter(p => p.workspaceId !== wsId).concat(posRows.map(mapSupabaseRowToPosko));
       }
 
-      const logRows = logRes.status === 'fulfilled' ? logRes.value?.data : null;
       if (Array.isArray(logRows)) {
         activityLogs = logRows.map(l => ({
           action: l.action,
           actor: l.actor,
           time: l.created_at ? new Date(l.created_at).toLocaleString('id-ID') : '-'
         }));
+      }
+
+      if (session.role === 'super_admin') {
+        const { data: members } = await supabaseClient
+          .from('workspace_members')
+          .select('id, username, role, is_active, workspace_id')
+          .eq('workspace_id', wsId)
+          .in('role', ['operator', 'viewer']);
+        if (Array.isArray(members)) {
+          staffList = staffList.filter(s => s.workspaceId !== wsId).concat(
+            members.map(m => ({
+              id: m.id,
+              workspaceId: m.workspace_id,
+              workspaceCode: session.workspaceCode || '',
+              username: m.username,
+              role: m.role,
+              isActive: m.is_active,
+              assignedPoskoIds: []
+            }))
+          );
+        }
       }
 
       saveLocalState();
@@ -777,6 +745,19 @@
         .subscribe();
     }
 
+    function switchLoginTab(tab) {
+      const isAdmin = tab === 'admin';
+      document.getElementById('form-login-admin').classList.toggle('hidden', !isAdmin);
+      document.getElementById('form-login-petugas').classList.toggle('hidden', isAdmin);
+      document.getElementById('login-tab-admin').className = isAdmin
+        ? 'py-2.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950'
+        : 'py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600/50';
+      document.getElementById('login-tab-petugas').className = !isAdmin
+        ? 'py-2.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white'
+        : 'py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 border border-slate-600/50';
+      refreshFirstInstallCta();
+    }
+
     function refreshFirstInstallCta() {
       const show = Boolean(supabaseClient) || workspaces.length === 0;
       document.getElementById('first-install-workspace-cta').classList.toggle('hidden', !show);
@@ -791,7 +772,7 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    async function createWorkspaceAdmin(e) {
+    async function createWorkspaceSuperAdmin(e) {
       e.preventDefault();
       const name = document.getElementById('ws-name').value.trim();
       const code = document.getElementById('ws-code').value.trim().toUpperCase();
@@ -806,7 +787,7 @@
             body: { workspace_name: name, workspace_code: code, email, password, full_name: email }
           });
           if (error || data?.error) {
-            toast(data?.error || error?.message || 'Gagal membuat workspace.', 'warning');
+            toast(data?.error || error?.message || 'Gagal membuat workspace', 'warning');
             return;
           }
           const { error: signErr } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -815,35 +796,33 @@
             return;
           }
           const wsId = data?.workspace?.id || '';
-          activeAdminWilayah = 'ALL';
           session = {
             workspaceId: wsId,
             workspaceCode: code,
             workspaceName: name,
-            role: 'admin',
+            role: 'super_admin',
             actorLabel: email,
-            activeWilayah: 'ALL'
+            assignedPoskoIds: []
           };
-          persistSession();
+          sessionStorage.setItem(KEYS.session, JSON.stringify(session));
           await syncWorkspaceDataFromSupabase();
           closeCreateWorkspaceModal();
           applyWorkspaceBranding();
-          unlockWorkspace('wilayah');
-          toast('Workspace baru dibuat. Silakan pilih atau tambah wilayah.', 'success');
+          unlockWorkspace();
+          toast('Workspace baru dibuat & Anda masuk sebagai super_admin.', 'success');
           return;
         }
 
         const wsId = `WS-${Date.now()}`;
         const ws = { id: wsId, code, name, adminEmail: email, adminPassword: password, branding: { parentOrg: 'PEMERINTAH DAERAH', orgName: name, subtitle: 'DASHBOARD DATA PENGUNGSI', regionLabel: code } };
         workspaces.push(ws);
-        activeAdminWilayah = 'ALL';
-        session = { workspaceId: wsId, workspaceCode: code, workspaceName: name, role: 'admin', actorLabel: email, activeWilayah: 'ALL' };
-        persistSession();
-        await addLog(`Membuat workspace baru (${code})`);
+        session = { workspaceId: wsId, workspaceCode: code, workspaceName: name, role: 'super_admin', actorLabel: email, assignedPoskoIds: [] };
+        sessionStorage.setItem(KEYS.session, JSON.stringify(session));
+        await addLog(`Membuat workspace baru (${code}) & menjadi super_admin`);
         saveLocalState();
         closeCreateWorkspaceModal();
         applyWorkspaceBranding();
-        unlockWorkspace('wilayah');
+        unlockWorkspace();
         toast('Workspace baru dibuat (mode lokal).', 'success');
       } finally {
         btn.disabled = false;
@@ -852,102 +831,123 @@
 
     async function loginAdmin(e) {
       e.preventDefault();
-      if (isAuthenticating) return;
-      isAuthenticating = true;
-
       const email = document.getElementById('admin-email-input').value.trim().toLowerCase();
       const password = document.getElementById('admin-password-input').value;
       const err = document.getElementById('admin-login-error');
-      const btn = document.getElementById('btn-submit-login');
 
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) { err.textContent = error.message; err.classList.remove('hidden'); return; }
+
+        const { data: member } = await supabaseClient
+          .from('workspace_members')
+          .select('workspace_id, role, full_name, workspaces(code, name)')
+          .eq('auth_user_id', data.user.id)
+          .eq('is_active', true)
+          .maybeSingle();
+
+        session = {
+          workspaceId: member?.workspace_id || data.user.user_metadata?.workspace_id || '',
+          workspaceCode: member?.workspaces?.code || '',
+          workspaceName: member?.workspaces?.name || 'Workspace Supabase',
+          role: member?.role || 'super_admin',
+          actorLabel: member?.full_name || email,
+          assignedPoskoIds: []
+        };
+        sessionStorage.setItem(KEYS.session, JSON.stringify(session));
+        err.classList.add('hidden');
+        await syncWorkspaceDataFromSupabase();
+        applyWorkspaceBranding();
+        unlockWorkspace();
+        toast('Login admin berhasil.', 'success');
+        return;
+      }
+
+      const ws = workspaces.find(w => w.adminEmail === email && w.adminPassword === password);
+      if (!ws) { err.textContent = 'Email atau password admin tidak cocok (atau klik + Workspace Baru).'; err.classList.remove('hidden'); return; }
       err.classList.add('hidden');
-      btn.disabled = true;
+      session = { workspaceId: ws.id, workspaceCode: ws.code, workspaceName: ws.name, role: 'super_admin', actorLabel: email, assignedPoskoIds: [] };
+      sessionStorage.setItem(KEYS.session, JSON.stringify(session));
+      await addLog(`Login admin: ${email}`);
+      applyWorkspaceBranding();
+      unlockWorkspace();
+    }
 
-      try {
-        if (supabaseClient) {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-          if (error) {
-            err.textContent = error.message;
-            err.classList.remove('hidden');
-            return;
-          }
+    async function loginPetugas(e) {
+      e.preventDefault();
+      const username = document.getElementById('petugas-username-input').value.trim();
+      const password = document.getElementById('petugas-password-input').value;
+      const code = document.getElementById('petugas-workspace-code-input').value.trim().toUpperCase();
+      const err = document.getElementById('petugas-login-error');
 
-          const resolved = await resolveAdminSessionFromAuth(data.user);
-          if (!resolved) {
-            err.textContent = 'Login berhasil, tetapi belum ada workspace di Supabase. Buat workspace di SQL Editor dulu.';
-            err.classList.remove('hidden');
-            return;
-          }
-
-          activeAdminWilayah = 'ALL';
-          session = resolved;
-          persistSession();
-          await syncWorkspaceDataFromSupabase();
-          applyWorkspaceBranding();
-          unlockWorkspace('wilayah');
-          toast('Login berhasil. Pilih wilayah operasional.', 'success');
-          return;
-        }
-
-        const ws = workspaces.find(w => w.adminEmail === email && w.adminPassword === password);
-        if (!ws) {
-          err.textContent = 'Email atau password admin tidak cocok (atau klik Workspace Baru).';
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.functions.invoke('staff-login', {
+          body: { username, password, workspace_code: code || null }
+        });
+        if (error || !data?.session) {
+          err.textContent = data?.error || error?.message || 'Username, password, atau kode workspace tidak valid.';
           err.classList.remove('hidden');
           return;
         }
-        activeAdminWilayah = 'ALL';
-        session = { workspaceId: ws.id, workspaceCode: ws.code, workspaceName: ws.name, role: 'admin', actorLabel: email, activeWilayah: 'ALL' };
-        persistSession();
-        await addLog(`Login admin: ${email}`);
+        session = data.session;
+        sessionStorage.setItem(KEYS.session, JSON.stringify(session));
+        err.classList.add('hidden');
+        await syncWorkspaceDataFromSupabase();
         applyWorkspaceBranding();
-        unlockWorkspace('wilayah');
-      } catch (ex) {
-        err.textContent = 'Gagal memproses login: ' + (ex?.message || ex);
-        err.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        isAuthenticating = false;
+        unlockWorkspace();
+        toast('Login petugas berhasil.', 'success');
+        return;
       }
+
+      const matches = staffList.filter(s => s.username === username && s.password === password && (!code || s.workspaceCode === code));
+      if (matches.length === 0) { err.textContent = 'Username, password, atau kode workspace tidak valid.'; err.classList.remove('hidden'); return; }
+      if (matches.length > 1 && !code) { err.textContent = 'Username dipakai di beberapa workspace. Isi Kode Workspace.'; err.classList.remove('hidden'); return; }
+      const u = matches[0];
+      const ws = workspaces.find(w => w.id === u.workspaceId);
+      err.classList.add('hidden');
+      session = { workspaceId: u.workspaceId, workspaceCode: u.workspaceCode, workspaceName: ws?.name || u.workspaceCode, role: 'operator', actorLabel: u.username, assignedPoskoIds: u.assignedPoskoIds || [] };
+      sessionStorage.setItem(KEYS.session, JSON.stringify(session));
+      await addLog(`Login petugas: ${u.username}`);
+      applyWorkspaceBranding();
+      unlockWorkspace();
     }
 
     async function signOutSession() {
       clearRealtimeChannels();
-      if (supabaseClient) {
-        try { await supabaseClient.auth.signOut(); } catch (_) {}
-      }
+      if (supabaseClient) supabaseClient.auth.signOut().catch(() => {});
       session = null;
-      activeAdminWilayah = 'ALL';
       sessionStorage.removeItem(KEYS.session);
       document.getElementById('admin-app').classList.add('hidden');
       document.getElementById('login-screen').classList.remove('hidden');
       refreshFirstInstallCta();
       if (supabaseClient) await loadPublicDashboardData();
       updateAllVisuals();
-      toast('Keluar dari sesi admin.', 'info');
+      toast('Keluar dari sesi.', 'info');
     }
 
-    function applySessionHeader() {
-      setText('session-role-badge', 'ADMIN');
+    function applyRoleGuard() {
+      const isSuperAdmin = session?.role === 'super_admin';
+      document.querySelectorAll('[data-admin-only]').forEach(el => el.classList.toggle('hidden', !isSuperAdmin));
+      document.getElementById('btn-add-posko').classList.toggle('hidden', !isSuperAdmin);
+      setText('session-role-badge', (session?.role || 'GUEST').toUpperCase());
       setText('session-workspace-name', session?.workspaceName || '-');
       setText('session-workspace-code', session?.workspaceCode ? `(${session.workspaceCode})` : '');
-      setText('session-active-wilayah', activeAdminWilayah === 'ALL' ? 'Semua Wilayah' : activeAdminWilayah);
       setText('admin-active-officer', session?.actorLabel || '-');
     }
 
-    function unlockWorkspace(defaultTab = 'wilayah') {
+    function unlockWorkspace() {
       document.getElementById('login-screen').classList.add('hidden');
       const app = document.getElementById('admin-app');
       app.classList.remove('hidden'); app.classList.add('flex');
-      applySessionHeader();
+      applyRoleGuard();
       fillBrandingForm();
       renderAdminSections();
-      switchAdminTab(defaultTab);
       updateAllVisuals();
     }
 
     function openAdminWorkspace() {
       switchAppMode('admin');
-      if (session) unlockWorkspace(currentAdminTab || 'wilayah');
+      if (session) unlockWorkspace();
     }
 
     function switchAppMode(mode) {
@@ -960,55 +960,14 @@
     }
 
     function switchAdminTab(tab) {
-      currentAdminTab = tab;
-      ['wilayah','posko','branding','backup','logs'].forEach(t => {
-        const sec = document.getElementById(`admin-tab-${t}`);
-        if (!sec) return;
-        if (t === 'posko') {
-          sec.classList.toggle('hidden', tab !== t);
-          sec.classList.toggle('grid', tab === t);
-        } else {
-          sec.classList.toggle('hidden', tab !== t);
-        }
-        const btn = document.getElementById(`admin-tab-btn-${t}`);
-        if (btn) {
-          btn.className = tab === t
-            ? 'px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white'
-            : 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300';
-        }
+      ['posko','wilayah','staff','branding','backup','logs'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`)?.classList.toggle('hidden', t !== tab);
       });
-    }
-
-    async function switchActiveWorkspace(wsId) {
-      if (!session || !wsId || wsId === session.workspaceId) return;
-      const found = workspaces.find(w => w.id === wsId);
-      session.workspaceId = wsId;
-      session.workspaceCode = found?.code || '';
-      session.workspaceName = found?.name || 'Workspace';
-      activeAdminWilayah = 'ALL';
-      activeScope = 'ALL';
-      persistSession();
-      if (supabaseClient) await syncWorkspaceDataFromSupabase();
-      applyWorkspaceBranding();
-      applySessionHeader();
-      fillBrandingForm();
-      renderAdminSections();
-      updateAllVisuals();
-      toast(`Workspace dialihkan ke ${session.workspaceName}.`, 'info');
-    }
-
-    function selectAdminWilayah(wilName, goToPosko = false) {
-      activeAdminWilayah = wilName || 'ALL';
-      persistSession();
-      applySessionHeader();
-      renderAdminSections();
-      updateAllVisuals();
-      if (goToPosko) switchAdminTab('posko');
     }
 
     async function addWilayah(e) {
       e.preventDefault();
-      if (!session) return;
+      if (session?.role !== 'super_admin') return;
       const name = document.getElementById('new-wilayah-name').value.trim();
       if (!name) return;
 
@@ -1027,8 +986,52 @@
       document.getElementById('new-wilayah-name').value = '';
       await addLog(`Tambah wilayah: ${name}`);
       renderAdminSections();
-      updateAllVisuals();
       toast('Wilayah ditambahkan.', 'success');
+    }
+
+    async function createStaffAccount(e) {
+      e.preventDefault();
+      if (session?.role !== 'super_admin') return;
+      const username = document.getElementById('staff-username').value.trim();
+      const password = document.getElementById('staff-password').value;
+      const role = document.getElementById('staff-role').value;
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.functions.invoke('manage-staff', {
+          body: { action: 'create', workspace_id: session.workspaceId, username, password, role }
+        });
+        if (error || data?.error) {
+          toast(data?.error || error?.message || 'Gagal membuat petugas', 'warning');
+          return;
+        }
+        await syncWorkspaceDataFromSupabase();
+      } else {
+        staffList.push({ id: `STF-${Date.now()}`, workspaceId: session.workspaceId, workspaceCode: session.workspaceCode, username, password, role, isActive: true, assignedPoskoIds: [] });
+        saveLocalState();
+      }
+
+      document.getElementById('staff-username').value = '';
+      document.getElementById('staff-password').value = '';
+      await addLog(`Buat akun petugas: ${username} (${role})`);
+      renderAdminSections();
+      toast('Akun petugas dibuat & terikat ke workspace ini.', 'success');
+    }
+
+    async function toggleStaffStatus(memberId, nextActive) {
+      if (session?.role !== 'super_admin') return;
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient.functions.invoke('manage-staff', {
+          body: { action: 'toggle', workspace_id: session.workspaceId, member_id: memberId, is_active: nextActive }
+        });
+        if (error || data?.error) { toast(data?.error || error?.message, 'warning'); return; }
+        await syncWorkspaceDataFromSupabase();
+      } else {
+        const u = staffList.find(s => s.id === memberId);
+        if (u) u.isActive = nextActive;
+        saveLocalState();
+      }
+      renderAdminSections();
+      toast('Status petugas diperbarui.', 'info');
     }
 
     function fillBrandingForm() {
@@ -1042,7 +1045,7 @@
 
     async function saveBrandingSettings(e) {
       e.preventDefault();
-      if (!session?.workspaceId) return;
+      if (session?.role !== 'super_admin' || !session?.workspaceId) return;
       const branding = {
         parentOrg: document.getElementById('brand-parent-org').value.trim(),
         orgName: document.getElementById('brand-org-name').value.trim(),
@@ -1066,9 +1069,8 @@
         return publicWorkspaceId ? poskoList.filter(p => p.workspaceId === publicWorkspaceId) : poskoList;
       }
       const byWs = poskoList.filter(p => p.workspaceId === session.workspaceId);
-      if (activeAdminWilayah && activeAdminWilayah !== 'ALL') {
-        return byWs.filter(p => p.wilayah === activeAdminWilayah);
-      }
+      if (session.role === 'super_admin') return byWs;
+      if (session.assignedPoskoIds?.length) return byWs.filter(p => session.assignedPoskoIds.includes(p.id));
       return byWs;
     }
 
@@ -1076,13 +1078,6 @@
       const m = document.getElementById('posko-modal');
       document.getElementById('posko-form').reset();
       document.getElementById('form-id').value = '';
-
-      const wsWil = wilayahList.filter(w => w.workspaceId === session?.workspaceId);
-      document.getElementById('wilayah-datalist').innerHTML = wsWil.map(w => `<option value="${esc(w.name)}"></option>`).join('');
-      if (activeAdminWilayah && activeAdminWilayah !== 'ALL') {
-        document.getElementById('form-wilayah').value = activeAdminWilayah;
-      }
-
       if (id) {
         const p = poskoList.find(x => x.id === id);
         if (!p) return;
@@ -1120,6 +1115,7 @@
       e.preventDefault();
       if (!session) return;
       const existingId = document.getElementById('form-id').value;
+      if (!existingId && session.role !== 'super_admin') return;
 
       const payload = {
         id: existingId || `POSKO-${Date.now()}`,
@@ -1170,7 +1166,7 @@
     }
 
     async function deletePosko(id) {
-      if (!session || !confirm('Hapus posko ini?')) return;
+      if (session?.role !== 'super_admin' || !confirm('Hapus posko ini?')) return;
       poskoList = poskoList.filter(p => p.id !== id);
       saveLocalState();
       if (supabaseClient) {
@@ -1184,67 +1180,31 @@
     }
 
     function renderAdminSections() {
-      const wsSel = document.getElementById('admin-workspace-select');
-      if (wsSel && workspaces.length) {
-        wsSel.innerHTML = workspaces.map(w => `<option value="${esc(w.id)}">${esc(w.name)} (${esc(w.code)})</option>`).join('');
-        wsSel.value = session?.workspaceId || workspaces[0].id;
-      }
-
-      const wsPosko = poskoList.filter(p => p.workspaceId === session?.workspaceId);
-      const wsWil = wilayahList.filter(w => w.workspaceId === session?.workspaceId);
-
-      const cardsGrid = document.getElementById('wilayah-cards-grid');
-      if (cardsGrid) {
-        const allCard = `
-          <div onclick="selectAdminWilayah('ALL', true)" class="cursor-pointer rounded-2xl p-4 border transition ${activeAdminWilayah === 'ALL' ? 'bg-blue-600/25 border-amber-400' : 'bg-[#061229]/80 border-blue-400/25 hover:border-blue-400/60'}">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-extrabold uppercase text-amber-300">CAKUPAN PENUH</span>
-              <i class="fa-solid fa-layer-group text-blue-300"></i>
-            </div>
-            <h4 class="text-base font-extrabold text-white mt-1">Semua Wilayah</h4>
-            <p class="text-xs text-slate-300 mt-1 font-mono">${wsPosko.length} Posko • ${wsPosko.reduce((a,p) => a+calcMenetap(p), 0)} Jiwa</p>
-          </div>
-        `;
-        const wilCards = wsWil.map(w => {
-          const items = wsPosko.filter(p => p.wilayah === w.name);
-          const jiwa = items.reduce((a,p) => a+calcMenetap(p), 0);
-          const selected = activeAdminWilayah === w.name;
-          return `
-            <div onclick="selectAdminWilayah('${esc(w.name)}', true)" class="cursor-pointer rounded-2xl p-4 border transition ${selected ? 'bg-emerald-600/20 border-emerald-400' : 'bg-[#061229]/80 border-blue-400/25 hover:border-blue-400/60'}">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase ${selected ? 'text-emerald-300' : 'text-sky-300'}">${selected ? 'AKTIF DIPILIH' : 'WILAYAH'}</span>
-                <i class="fa-solid fa-location-dot text-amber-400"></i>
-              </div>
-              <h4 class="text-base font-extrabold text-white mt-1">${esc(w.name)}</h4>
-              <p class="text-xs text-slate-300 mt-1 font-mono">${items.length} Posko • ${jiwa} Jiwa</p>
-            </div>
-          `;
-        }).join('');
-        cardsGrid.innerHTML = allCard + wilCards;
-      }
-
       const scoped = getScopedPoskoList();
-      document.getElementById('admin-tab-posko').innerHTML = scoped.length
-        ? scoped.map(p => `
-            <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
-              <div class="flex justify-between items-start">
-                <div><span class="text-[10px] font-bold uppercase text-emerald-300">${esc(p.status)}</span><h4 class="font-extrabold text-white">${esc(p.nama)}</h4><p class="text-xs text-slate-300">${esc(p.wilayah)}</p></div>
-                <div class="flex gap-1">
-                  <button type="button" onclick="openPoskoModal('${esc(p.id)}')" class="p-2 rounded bg-amber-500/20 text-amber-300"><i class="fa-solid fa-pen"></i></button>
-                  <button type="button" onclick="deletePosko('${esc(p.id)}')" class="p-2 rounded bg-rose-500/20 text-rose-300"><i class="fa-solid fa-trash"></i></button>
-                </div>
-              </div>
-              <div class="text-xs font-mono text-sky-300">Menetap: ${calcMenetap(p)} • KK: ${toNum(p.kk)}</div>
+      document.getElementById('admin-tab-posko').innerHTML = scoped.map(p => `
+        <div class="glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="flex justify-between items-start">
+            <div><span class="text-[10px] font-bold uppercase text-emerald-300">${esc(p.status)}</span><h4 class="font-extrabold text-white">${esc(p.nama)}</h4><p class="text-xs text-slate-300">${esc(p.wilayah)}</p></div>
+            <div class="flex gap-1">
+              <button type="button" onclick="openPoskoModal('${esc(p.id)}')" class="p-2 rounded bg-amber-500/20 text-amber-300"><i class="fa-solid fa-pen"></i></button>
+              ${session?.role === 'super_admin' ? `<button type="button" onclick="deletePosko('${esc(p.id)}')" class="p-2 rounded bg-rose-500/20 text-rose-300"><i class="fa-solid fa-trash"></i></button>` : ''}
             </div>
-          `).join('')
-        : `<div class="col-span-full glass-panel rounded-2xl p-6 text-center text-xs text-slate-300">Belum ada posko untuk pilihan wilayah ini. Klik <strong>Tambah Posko</strong> untuk menginput data.</div>`;
+          </div>
+          <div class="text-xs font-mono text-sky-300">Menetap: ${calcMenetap(p)} • KK: ${toNum(p.kk)}</div>
+        </div>
+      `).join('');
 
-      document.getElementById('wilayah-list').innerHTML = wsWil.map(w => `
-        <li class="py-2 flex items-center justify-between gap-2 text-white">
-          <span>${esc(w.name)}</span>
-          <button type="button" onclick="selectAdminWilayah('${esc(w.name)}', true)" class="px-2.5 py-1 rounded bg-blue-600/40 hover:bg-blue-600 text-[11px] font-bold">Kelola Posko</button>
-        </li>
-      `).join('') || '<li class="py-3 text-slate-400">Belum ada wilayah.</li>';
+      const wsWil = wilayahList.filter(w => w.workspaceId === session?.workspaceId);
+      document.getElementById('wilayah-list').innerHTML = wsWil.map(w => `<li class="py-2 text-white">${esc(w.name)}</li>`).join('') || '<li class="py-3 text-slate-400">Belum ada wilayah.</li>';
+
+      const wsStaff = staffList.filter(s => s.workspaceId === session?.workspaceId);
+      document.getElementById('staff-list').innerHTML = wsStaff.map(s => {
+        const active = s.isActive !== false;
+        return `<div class="py-2 flex items-center justify-between gap-2">
+          <div><span class="font-mono text-white font-bold">${esc(s.username)}</span> <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300">${esc(s.role || 'operator')}</span></div>
+          <button type="button" onclick="toggleStaffStatus('${esc(s.id)}', ${!active})" class="px-2.5 py-1 rounded text-[11px] font-bold ${active ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        </div>`;
+      }).join('') || '<div class="py-3 text-slate-400">Belum ada akun petugas.</div>';
 
       setText('admin-log-count', activityLogs.length);
       document.getElementById('admin-logs-list').innerHTML = activityLogs.map(l => `<div class="py-2 flex justify-between gap-2"><span>${esc(l.action)}</span><span class="font-mono text-slate-400">${esc(l.actor)} • ${esc(l.time)}</span></div>`).join('');
@@ -1256,7 +1216,7 @@
       setText('header-parent-org', ws.branding.parentOrg || 'PEMERINTAH DAERAH');
       setText('header-org-name', ws.branding.orgName || session?.workspaceName || 'UNIT PENANGGULANGAN BENCANA');
       setText('header-sub-title', ws.branding.subtitle || 'DASHBOARD DATA PENGUNGSI');
-      setText('kpi-wilayah-caption', activeAdminWilayah !== 'ALL' ? activeAdminWilayah : (ws.branding.regionLabel || session?.workspaceCode || 'Wilayah Operasional'));
+      setText('kpi-wilayah-caption', ws.branding.regionLabel || session?.workspaceCode || 'Wilayah Operasional');
     }
 
     function setScope(v) { activeScope = v; currentPage = 1; updateAllVisuals(); }
@@ -1318,12 +1278,8 @@
       sq.value = base.some(p => p.id === activeScope) ? activeScope : 'ALL';
 
       const fw = document.getElementById('filter-wilayah');
-      const wsWil = wilayahList.filter(w => w.workspaceId === (session?.workspaceId || publicWorkspaceId)).map(w => w.name);
-      const uniq = Array.from(new Set([...wsWil, ...base.map(p => p.wilayah).filter(Boolean)]));
+      const uniq = Array.from(new Set(base.map(p => p.wilayah).filter(Boolean)));
       fw.innerHTML = `<option value="ALL">Semua Wilayah</option>` + uniq.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join('');
-      if (session && activeAdminWilayah !== 'ALL' && uniq.includes(activeAdminWilayah)) {
-        fw.value = activeAdminWilayah;
-      }
 
       const dataset = activeScope === 'ALL' ? base : base.filter(p => p.id === activeScope);
       const tTer = dataset.reduce((a,b) => a+toNum(b.totalTerdataPosko), 0);
@@ -1410,7 +1366,7 @@
     }
 
     function exportJSONBackup() {
-      const blob = new Blob([JSON.stringify({ workspaces, wilayahList, poskoList, activityLogs }, null, 2)], { type:'application/json' });
+      const blob = new Blob([JSON.stringify({ workspaces, wilayahList, staffList, poskoList, activityLogs }, null, 2)], { type:'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup_posko.json'; a.click();
     }
 
@@ -1422,38 +1378,12 @@
       refreshFirstInstallCta();
 
       if (supabaseClient) {
-        const { data: authData } = await supabaseClient.auth.getSession();
-        if (authData?.session?.user) {
-          const resolved = await resolveAdminSessionFromAuth(authData.session.user);
-          if (resolved) {
-            session = resolved;
-            persistSession();
-            await syncWorkspaceDataFromSupabase();
-          }
-        } else if (session?.workspaceId) {
+        if (session?.workspaceId) {
           await syncWorkspaceDataFromSupabase();
         } else {
           await loadPublicDashboardData();
         }
-
-        supabaseClient.auth.onAuthStateChange(async (event, authSession) => {
-          if (event === 'SIGNED_OUT') {
-            session = null;
-            activeAdminWilayah = 'ALL';
-            sessionStorage.removeItem(KEYS.session);
-          } else if (authSession?.user && !session) {
-            const resolved = await resolveAdminSessionFromAuth(authSession.user);
-            if (resolved) {
-              session = resolved;
-              persistSession();
-              await syncWorkspaceDataFromSupabase();
-              applyWorkspaceBranding();
-              updateAllVisuals();
-            }
-          }
-        });
       }
-
       if (session) applyWorkspaceBranding();
       updateAllVisuals();
     });
